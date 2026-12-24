@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "cnvpytor/__main__.py", line 487, in <module>
+    main()
+  File "cnvpytor/__main__.py", line 250, in main
+    view.genotype_prompt(list(map(binsize_type, args.genotype)), all=args.all)
+  File "cnvpytor/viewer.py", line 4546, in genotype_prompt
+    self.genotype_all(bin_sizes, [line], interactive=True)
+  File "cnvpytor/viewer.py", line 4406, in genotype_all
+    e2 = gaussianEValue(mean, stdev, his_p, bin1, bin2 + 1) * 2.9e9
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cnvpytor/utils.py", line 628, in gaussianEValue
+    max = np.nanmax(rd[start:end])
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "numpy/lib/_nanfunctions_impl.py", line 485, in nanmax
+    res = np.fmax.reduce(a, axis=axis, out=out, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: zero-size array to reduction operation fmax which has no identity

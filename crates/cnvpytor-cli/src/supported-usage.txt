@@ -1,0 +1,36 @@
+usage: cnvpytor [-h] [-version] [-root ROOT [ROOT ...]]
+               [-chrom CHROM [CHROM ...]]
+               [-v {none,debug,info,warning,error,d,e,i,w}]
+               [-j MAX_CORES] [-rd RD [RD ...]]
+               [-T REFERENCE_FILENAME]
+               [-his HIS [HIS ...]]
+               [-snp2his HIS_FROM_SNP [HIS_FROM_SNP ...]]
+               [-stat STAT [STAT ...]]
+               [-partition PARTITION [PARTITION ...]]
+               [-call CALL [CALL ...]] [-filter_nan] [-vcf VCF [VCF ...]]
+               [-stdin2snp] [-somatic_snv SOMATIC_SNV [SOMATIC_SNV ...]]
+               [-minc MIN_COUNT] [-vcf2rd RD_FROM_VCF] [-noAD] [-nofilter]
+               [-ad AD_TAG] [-gt GT_TAG] [-dp DP_TAG] [-callset CALLSET]
+               [-maxcn MAX_COPY_NUMBER] [-mindbaf BAF_THRESHOLD]
+               [-gnp GENOME_NORM_PCT] [-bafres BAF_RESOLUTION] [-nolh]
+               [-oth OVERLAP_THRESHOLD] [-mincf MIN_CELL_FRACTION]
+               [-pileup PILEUP_BAM [PILEUP_BAM ...]] [-snp2rd]
+               [-sbin S_BIN_SIZE] [-mask MASK] [-mask_snps] [-trio_phase]
+               [-parents] [-mask_snvs MASK_SNVS] [-idvar IDVAR]
+               [-baf BAF [BAF ...]] [-nomask] [-useid]
+               [-usehom] [-usephase] [-reducenoise]
+               [-blw BAF_LIKELIHOOD_WIDTH] [-altc] [-view VIEW]
+               [-rd_use_mask] [-nogc] [-gc_auto]
+               [-gc_corr_rm_ol] [-rg REFERENCE_GENOME]
+               [-sample VCF_SAMPLE] [-ls]
+               [-gc_info] [-rg_info] [-info [INFO ...]] [-qc [QC ...]]
+               [-rdqc [RD_QC ...]]
+               [-genotype [GENOTYPE ...]] [-a] [-meta]
+               [-export [EXPORT ...]]
+
+Read-depth and SNP analysis on CNVpytor .pytor HDF5 stores (Rust port).
+
+Examples:
+  cnvpytor -root sample.pytor -rd alignments.bam
+  cnvpytor -root sample.pytor -rg hg38
+  cnvpytor -root sample.pytor -stat 100000 -partition 100000 -call 100000

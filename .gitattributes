@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.bam binary
+*.bai binary
+*.pytor binary

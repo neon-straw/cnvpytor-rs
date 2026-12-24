@@ -1,0 +1,30 @@
+[package]
+name = "cnvpytor-cli"
+description = "CNVpytor 1.3.2-compatible CLI (incremental Rust port)."
+readme = false
+publish = false
+
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "cnvpytor"
+path = "src/main.rs"
+
+[dependencies]
+rust_xlsxwriter = "=0.107.0"
+ureq = "=3.6.0"
+serde_json = "=1.0.157"
+cnvpytor-core = { path = "../cnvpytor-core" }
+chrono = { version = "=0.4.46", default-features = false, features = ["clock"] }
+noodles-bam = "=0.100.0"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+hdf5 = { package = "hdf5-metno", version = "=0.15.4", features = ["static", "zlib"] }
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+hdf5 = { package = "hdf5-metno", version = "=0.15.4" }
+
+[lints]
+workspace = true

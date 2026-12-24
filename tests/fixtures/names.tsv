@@ -1,0 +1,573 @@
+detect	full_hg19	chr1:249250621,chr2:243199373,chr3:198022430,chr4:191154276,chr5:180915260,chr6:171115067,chr7:159138663,chr8:146364022,chr9:141213431,chr10:135534747,chr11:135006516,chr12:133851895,chr13:115169878,chr14:107349540,chr15:102531392,chr16:90354753,chr17:81195210,chr18:78077248,chr19:59128983,chr20:63025520,chr21:48129895,chr22:51304566,chrX:155270560,chrY:59373566,chrM:16571	hg19
+detect	full_hg38	chr1:248956422,chr2:242193529,chr3:198295559,chr4:190214555,chr5:181538259,chr6:170805979,chr7:159345973,chr8:145138636,chr9:138394717,chr10:133797422,chr11:135086622,chr12:133275309,chr13:114364328,chr14:107043718,chr15:101991189,chr16:90338345,chr17:83257441,chr18:80373285,chr19:58617616,chr20:64444167,chr21:46709983,chr22:50818468,chrX:156040895,chrY:57227415,chrM:16569	hg38
+detect	full_chm13	chr1:248387328,chr2:242696752,chr3:201105948,chr4:193574945,chr5:182045439,chr6:172126628,chr7:160567428,chr8:146259331,chr9:150617247,chr10:134758134,chr11:135127769,chr12:133324548,chr13:113566686,chr14:101161492,chr15:99753195,chr16:96330374,chr17:84276897,chr18:80542538,chr19:61707364,chr20:66210255,chr21:45090682,chr22:51324926,chrX:154259566,chrY:62460029,chrMT:16569	chm13
+detect	full_chm13v1.1	chr1:248387328,chr2:242696752,chr3:201105948,chr4:193574945,chr5:182045439,chr6:172126628,chr7:160567428,chr8:146259331,chr9:150617247,chr10:134758134,chr11:135127769,chr12:133324548,chr13:113566686,chr14:101161492,chr15:99753195,chr16:96330374,chr17:84276897,chr18:80542538,chr19:61707364,chr20:66210255,chr21:45090682,chr22:51324926,chrX:154259566,chrY:57227415,chrMT:16569	chm13v1.1
+detect	full_kn99	CP022321.1:2291500,CP022322.1:1621676,CP022323.1:1574972,CP022324.1:1084805,CP022325.1:1814975,CP022326.1:1422463,CP022327.1:1399209,CP022328.1:1398693,CP022329.1:1186813,CP022330.1:1059962,CP022331.1:1562107,CP022332.1:774060,CP022333.1:756017,CP022334.1:942472,CP022335.1:24923	kn99
+detect	empty		-
+detect	unknown_only	chrUn_KI270442v1:392061,decoy:10	-
+detect	human_mt_only	chrM:16571,MT:16569,NC_012920.1:1	-
+detect	hg19_partial_with_unknown_and_wrong_mt	chromosome1:249250621,decoy:10,chrM:1	hg19
+detect	hg38_partial_accession	NC_000001.11:248956422	hg38
+detect	mixed_hg19_hg38	chr1:249250621,chr2:242193529	-
+detect	conflicting_alias_lengths	chr1:248956422,NC_000001.11:249250621	-
+detect	chm_shared_without_y	chr1:248387328,chrX:154259566,chrMT:16569	chm13
+detect	chm_v2_with_y	chr1:248387328,NC_000024.10:62460029	chm13
+detect	chm_v1_with_hg38_y	chr1:248387328,Y:57227415	chm13v1.1
+detect	shared_hg38_chm_v1_y_only	Y:57227415	hg38
+detect	chm_v2_y_only	Y:62460029	chm13
+detect	chm_with_hg19_y	chr1:248387328,Y:59373566	-
+detect	kn99_partial	CP022321.1:2291500,decoy:10	kn99
+detect	kn99_lowercase_only	cp022321.1:2291500	-
+detect	kn99_mt_only	CP022335.1:24923	kn99
+detect	kn99_wrong_mt	CP022321.1:2291500,CP022335.1:1	-
+detect	disjoint_hg38_kn99	chr1:248956422,CP022321.1:2291500	hg38
+class	-	chr1	1	chr1	A
+class	-	chr2	2	chr2	A
+class	-	chr3	3	chr3	A
+class	-	chr4	4	chr4	A
+class	-	chr5	5	chr5	A
+class	-	chr6	6	chr6	A
+class	-	chr7	7	chr7	A
+class	-	chr8	8	chr8	A
+class	-	chr9	9	chr9	A
+class	-	chr10	10	chr10	A
+class	-	chr11	11	chr11	A
+class	-	chr12	12	chr12	A
+class	-	chr13	13	chr13	A
+class	-	chr14	14	chr14	A
+class	-	chr15	15	chr15	A
+class	-	chr16	16	chr16	A
+class	-	chr17	17	chr17	A
+class	-	chr18	18	chr18	A
+class	-	chr19	19	chr19	A
+class	-	chr20	20	chr20	A
+class	-	chr21	21	chr21	A
+class	-	chr22	22	chr22	A
+class	-	chrX	X	chrX	S
+class	-	chrY	Y	chrY	S
+class	-	chrM	M	chrM	M
+class	-	chrMT	M	chrM	M
+class	-	CP022321.1	CP022321.1	chrCP022321.1	A
+class	-	CP022322.1	CP022322.1	chrCP022322.1	A
+class	-	CP022323.1	CP022323.1	chrCP022323.1	A
+class	-	CP022324.1	CP022324.1	chrCP022324.1	A
+class	-	CP022325.1	CP022325.1	chrCP022325.1	A
+class	-	CP022326.1	CP022326.1	chrCP022326.1	A
+class	-	CP022327.1	CP022327.1	chrCP022327.1	A
+class	-	CP022328.1	CP022328.1	chrCP022328.1	A
+class	-	CP022329.1	CP022329.1	chrCP022329.1	A
+class	-	CP022330.1	CP022330.1	chrCP022330.1	A
+class	-	CP022331.1	CP022331.1	chrCP022331.1	A
+class	-	CP022332.1	CP022332.1	chrCP022332.1	A
+class	-	CP022333.1	CP022333.1	chrCP022333.1	A
+class	-	CP022334.1	CP022334.1	chrCP022334.1	A
+class	-	CP022335.1	CP022335.1	chrCP022335.1	A
+class	-	chrUn_KI270442v1	UN_KI270442V1	chrUN_KI270442V1	A
+class	-	decoy	DECOY	chrDECOY	A
+class	-	MT	M	chrM	M
+class	-	NC_012920.1	M	chrM	M
+class	-	chromosome1	1	chr1	A
+class	-	NC_000001.11	1	chr1	-
+class	-	NC_000024.10	Y	chrY	S
+class	-	Y	Y	chrY	S
+class	-	cp022321.1	CP022321.1	chrCP022321.1	A
+class	-	1	1	chr1	A
+class	-	chr01	01	chr01	A
+class	-	CHR1	1	chr1	A
+class	-	cHrOm1	1	chr1	A
+class	-	NC_000022.11	22	chr22	-
+class	-	x	X	chrX	S
+class	-	SEX	SEX	chrSEX	S
+class	-	NC_000023.11	X	chrX	S
+class	-	NC_000025.1	NC_000025.1	chrNC_000025.1	-
+class	-	NC_invalid	NC_INVALID	chrNC_INVALID	-
+class	-	M	M	chrM	M
+class	-	mT	M	chrM	M
+class	-	chromosomeMT	M	chrM	M
+class	-	chrCP022321.1	CP022321.1	chrCP022321.1	A
+class	-	NC_0	0	chr0	-
+class	-	NC_-1	-1	chr-1	-
+class	-	NC_nan	NC_NAN	chrNC_NAN	-
+class	-	NC_00_001.11	1	chr1	-
+class	-	NC__1	NC__1	chrNC__1	-
+class	-	NC_2__3	NC_2__3	chrNC_2__3	-
+class	-	cp022335.1	CP022335.1	chrCP022335.1	A
+class	-	GL000207.1	GL000207.1	chrGL000207.1	-
+class	-	unplaced_chr_segment	UNPLACED__SEGMENT	chrUNPLACED__SEGMENT	A
+class	hg19	chr1	1	chr1	A
+class	hg19	chr2	2	chr2	A
+class	hg19	chr3	3	chr3	A
+class	hg19	chr4	4	chr4	A
+class	hg19	chr5	5	chr5	A
+class	hg19	chr6	6	chr6	A
+class	hg19	chr7	7	chr7	A
+class	hg19	chr8	8	chr8	A
+class	hg19	chr9	9	chr9	A
+class	hg19	chr10	10	chr10	A
+class	hg19	chr11	11	chr11	A
+class	hg19	chr12	12	chr12	A
+class	hg19	chr13	13	chr13	A
+class	hg19	chr14	14	chr14	A
+class	hg19	chr15	15	chr15	A
+class	hg19	chr16	16	chr16	A
+class	hg19	chr17	17	chr17	A
+class	hg19	chr18	18	chr18	A
+class	hg19	chr19	19	chr19	A
+class	hg19	chr20	20	chr20	A
+class	hg19	chr21	21	chr21	A
+class	hg19	chr22	22	chr22	A
+class	hg19	chrX	X	chrX	S
+class	hg19	chrY	Y	chrY	S
+class	hg19	chrM	M	chrM	M
+class	hg19	chrMT	M	chrM	M
+class	hg19	CP022321.1	CP022321.1	chrCP022321.1	-
+class	hg19	CP022322.1	CP022322.1	chrCP022322.1	-
+class	hg19	CP022323.1	CP022323.1	chrCP022323.1	-
+class	hg19	CP022324.1	CP022324.1	chrCP022324.1	-
+class	hg19	CP022325.1	CP022325.1	chrCP022325.1	-
+class	hg19	CP022326.1	CP022326.1	chrCP022326.1	-
+class	hg19	CP022327.1	CP022327.1	chrCP022327.1	-
+class	hg19	CP022328.1	CP022328.1	chrCP022328.1	-
+class	hg19	CP022329.1	CP022329.1	chrCP022329.1	-
+class	hg19	CP022330.1	CP022330.1	chrCP022330.1	-
+class	hg19	CP022331.1	CP022331.1	chrCP022331.1	-
+class	hg19	CP022332.1	CP022332.1	chrCP022332.1	-
+class	hg19	CP022333.1	CP022333.1	chrCP022333.1	-
+class	hg19	CP022334.1	CP022334.1	chrCP022334.1	-
+class	hg19	CP022335.1	CP022335.1	chrCP022335.1	-
+class	hg19	chrUn_KI270442v1	UN_KI270442V1	chrUN_KI270442V1	-
+class	hg19	decoy	DECOY	chrDECOY	-
+class	hg19	MT	M	chrM	M
+class	hg19	NC_012920.1	M	chrM	M
+class	hg19	chromosome1	1	chr1	A
+class	hg19	NC_000001.11	1	chr1	A
+class	hg19	NC_000024.10	Y	chrY	S
+class	hg19	Y	Y	chrY	S
+class	hg19	cp022321.1	CP022321.1	chrCP022321.1	-
+class	hg19	1	1	chr1	A
+class	hg19	chr01	01	chr01	-
+class	hg19	CHR1	1	chr1	A
+class	hg19	cHrOm1	1	chr1	A
+class	hg19	NC_000022.11	22	chr22	A
+class	hg19	x	X	chrX	S
+class	hg19	SEX	SEX	chrSEX	-
+class	hg19	NC_000023.11	X	chrX	S
+class	hg19	NC_000025.1	NC_000025.1	chrNC_000025.1	-
+class	hg19	NC_invalid	NC_INVALID	chrNC_INVALID	-
+class	hg19	M	M	chrM	M
+class	hg19	mT	M	chrM	M
+class	hg19	chromosomeMT	M	chrM	M
+class	hg19	chrCP022321.1	CP022321.1	chrCP022321.1	-
+class	hg19	NC_0	0	chr0	-
+class	hg19	NC_-1	-1	chr-1	-
+class	hg19	NC_nan	NC_NAN	chrNC_NAN	-
+class	hg19	NC_00_001.11	1	chr1	A
+class	hg19	NC__1	NC__1	chrNC__1	-
+class	hg19	NC_2__3	NC_2__3	chrNC_2__3	-
+class	hg19	cp022335.1	CP022335.1	chrCP022335.1	-
+class	hg19	GL000207.1	GL000207.1	chrGL000207.1	-
+class	hg19	unplaced_chr_segment	UNPLACED__SEGMENT	chrUNPLACED__SEGMENT	-
+class	hg38	chr1	1	chr1	A
+class	hg38	chr2	2	chr2	A
+class	hg38	chr3	3	chr3	A
+class	hg38	chr4	4	chr4	A
+class	hg38	chr5	5	chr5	A
+class	hg38	chr6	6	chr6	A
+class	hg38	chr7	7	chr7	A
+class	hg38	chr8	8	chr8	A
+class	hg38	chr9	9	chr9	A
+class	hg38	chr10	10	chr10	A
+class	hg38	chr11	11	chr11	A
+class	hg38	chr12	12	chr12	A
+class	hg38	chr13	13	chr13	A
+class	hg38	chr14	14	chr14	A
+class	hg38	chr15	15	chr15	A
+class	hg38	chr16	16	chr16	A
+class	hg38	chr17	17	chr17	A
+class	hg38	chr18	18	chr18	A
+class	hg38	chr19	19	chr19	A
+class	hg38	chr20	20	chr20	A
+class	hg38	chr21	21	chr21	A
+class	hg38	chr22	22	chr22	A
+class	hg38	chrX	X	chrX	S
+class	hg38	chrY	Y	chrY	S
+class	hg38	chrM	M	chrM	M
+class	hg38	chrMT	M	chrM	M
+class	hg38	CP022321.1	CP022321.1	chrCP022321.1	-
+class	hg38	CP022322.1	CP022322.1	chrCP022322.1	-
+class	hg38	CP022323.1	CP022323.1	chrCP022323.1	-
+class	hg38	CP022324.1	CP022324.1	chrCP022324.1	-
+class	hg38	CP022325.1	CP022325.1	chrCP022325.1	-
+class	hg38	CP022326.1	CP022326.1	chrCP022326.1	-
+class	hg38	CP022327.1	CP022327.1	chrCP022327.1	-
+class	hg38	CP022328.1	CP022328.1	chrCP022328.1	-
+class	hg38	CP022329.1	CP022329.1	chrCP022329.1	-
+class	hg38	CP022330.1	CP022330.1	chrCP022330.1	-
+class	hg38	CP022331.1	CP022331.1	chrCP022331.1	-
+class	hg38	CP022332.1	CP022332.1	chrCP022332.1	-
+class	hg38	CP022333.1	CP022333.1	chrCP022333.1	-
+class	hg38	CP022334.1	CP022334.1	chrCP022334.1	-
+class	hg38	CP022335.1	CP022335.1	chrCP022335.1	-
+class	hg38	chrUn_KI270442v1	UN_KI270442V1	chrUN_KI270442V1	-
+class	hg38	decoy	DECOY	chrDECOY	-
+class	hg38	MT	M	chrM	M
+class	hg38	NC_012920.1	M	chrM	M
+class	hg38	chromosome1	1	chr1	A
+class	hg38	NC_000001.11	1	chr1	A
+class	hg38	NC_000024.10	Y	chrY	S
+class	hg38	Y	Y	chrY	S
+class	hg38	cp022321.1	CP022321.1	chrCP022321.1	-
+class	hg38	1	1	chr1	A
+class	hg38	chr01	01	chr01	-
+class	hg38	CHR1	1	chr1	A
+class	hg38	cHrOm1	1	chr1	A
+class	hg38	NC_000022.11	22	chr22	A
+class	hg38	x	X	chrX	S
+class	hg38	SEX	SEX	chrSEX	-
+class	hg38	NC_000023.11	X	chrX	S
+class	hg38	NC_000025.1	NC_000025.1	chrNC_000025.1	-
+class	hg38	NC_invalid	NC_INVALID	chrNC_INVALID	-
+class	hg38	M	M	chrM	M
+class	hg38	mT	M	chrM	M
+class	hg38	chromosomeMT	M	chrM	M
+class	hg38	chrCP022321.1	CP022321.1	chrCP022321.1	-
+class	hg38	NC_0	0	chr0	-
+class	hg38	NC_-1	-1	chr-1	-
+class	hg38	NC_nan	NC_NAN	chrNC_NAN	-
+class	hg38	NC_00_001.11	1	chr1	A
+class	hg38	NC__1	NC__1	chrNC__1	-
+class	hg38	NC_2__3	NC_2__3	chrNC_2__3	-
+class	hg38	cp022335.1	CP022335.1	chrCP022335.1	-
+class	hg38	GL000207.1	GL000207.1	chrGL000207.1	-
+class	hg38	unplaced_chr_segment	UNPLACED__SEGMENT	chrUNPLACED__SEGMENT	-
+class	chm13	chr1	1	chr1	A
+class	chm13	chr2	2	chr2	A
+class	chm13	chr3	3	chr3	A
+class	chm13	chr4	4	chr4	A
+class	chm13	chr5	5	chr5	A
+class	chm13	chr6	6	chr6	A
+class	chm13	chr7	7	chr7	A
+class	chm13	chr8	8	chr8	A
+class	chm13	chr9	9	chr9	A
+class	chm13	chr10	10	chr10	A
+class	chm13	chr11	11	chr11	A
+class	chm13	chr12	12	chr12	A
+class	chm13	chr13	13	chr13	A
+class	chm13	chr14	14	chr14	A
+class	chm13	chr15	15	chr15	A
+class	chm13	chr16	16	chr16	A
+class	chm13	chr17	17	chr17	A
+class	chm13	chr18	18	chr18	A
+class	chm13	chr19	19	chr19	A
+class	chm13	chr20	20	chr20	A
+class	chm13	chr21	21	chr21	A
+class	chm13	chr22	22	chr22	A
+class	chm13	chrX	X	chrX	S
+class	chm13	chrY	Y	chrY	S
+class	chm13	chrM	M	chrM	-
+class	chm13	chrMT	M	chrM	M
+class	chm13	CP022321.1	CP022321.1	chrCP022321.1	-
+class	chm13	CP022322.1	CP022322.1	chrCP022322.1	-
+class	chm13	CP022323.1	CP022323.1	chrCP022323.1	-
+class	chm13	CP022324.1	CP022324.1	chrCP022324.1	-
+class	chm13	CP022325.1	CP022325.1	chrCP022325.1	-
+class	chm13	CP022326.1	CP022326.1	chrCP022326.1	-
+class	chm13	CP022327.1	CP022327.1	chrCP022327.1	-
+class	chm13	CP022328.1	CP022328.1	chrCP022328.1	-
+class	chm13	CP022329.1	CP022329.1	chrCP022329.1	-
+class	chm13	CP022330.1	CP022330.1	chrCP022330.1	-
+class	chm13	CP022331.1	CP022331.1	chrCP022331.1	-
+class	chm13	CP022332.1	CP022332.1	chrCP022332.1	-
+class	chm13	CP022333.1	CP022333.1	chrCP022333.1	-
+class	chm13	CP022334.1	CP022334.1	chrCP022334.1	-
+class	chm13	CP022335.1	CP022335.1	chrCP022335.1	-
+class	chm13	chrUn_KI270442v1	UN_KI270442V1	chrUN_KI270442V1	-
+class	chm13	decoy	DECOY	chrDECOY	-
+class	chm13	MT	M	chrM	-
+class	chm13	NC_012920.1	M	chrM	-
+class	chm13	chromosome1	1	chr1	A
+class	chm13	NC_000001.11	1	chr1	A
+class	chm13	NC_000024.10	Y	chrY	S
+class	chm13	Y	Y	chrY	S
+class	chm13	cp022321.1	CP022321.1	chrCP022321.1	-
+class	chm13	1	1	chr1	A
+class	chm13	chr01	01	chr01	-
+class	chm13	CHR1	1	chr1	A
+class	chm13	cHrOm1	1	chr1	A
+class	chm13	NC_000022.11	22	chr22	A
+class	chm13	x	X	chrX	S
+class	chm13	SEX	SEX	chrSEX	-
+class	chm13	NC_000023.11	X	chrX	S
+class	chm13	NC_000025.1	NC_000025.1	chrNC_000025.1	-
+class	chm13	NC_invalid	NC_INVALID	chrNC_INVALID	-
+class	chm13	M	M	chrM	-
+class	chm13	mT	M	chrM	-
+class	chm13	chromosomeMT	M	chrM	-
+class	chm13	chrCP022321.1	CP022321.1	chrCP022321.1	-
+class	chm13	NC_0	0	chr0	-
+class	chm13	NC_-1	-1	chr-1	-
+class	chm13	NC_nan	NC_NAN	chrNC_NAN	-
+class	chm13	NC_00_001.11	1	chr1	A
+class	chm13	NC__1	NC__1	chrNC__1	-
+class	chm13	NC_2__3	NC_2__3	chrNC_2__3	-
+class	chm13	cp022335.1	CP022335.1	chrCP022335.1	-
+class	chm13	GL000207.1	GL000207.1	chrGL000207.1	-
+class	chm13	unplaced_chr_segment	UNPLACED__SEGMENT	chrUNPLACED__SEGMENT	-
+class	chm13v1.1	chr1	1	chr1	A
+class	chm13v1.1	chr2	2	chr2	A
+class	chm13v1.1	chr3	3	chr3	A
+class	chm13v1.1	chr4	4	chr4	A
+class	chm13v1.1	chr5	5	chr5	A
+class	chm13v1.1	chr6	6	chr6	A
+class	chm13v1.1	chr7	7	chr7	A
+class	chm13v1.1	chr8	8	chr8	A
+class	chm13v1.1	chr9	9	chr9	A
+class	chm13v1.1	chr10	10	chr10	A
+class	chm13v1.1	chr11	11	chr11	A
+class	chm13v1.1	chr12	12	chr12	A
+class	chm13v1.1	chr13	13	chr13	A
+class	chm13v1.1	chr14	14	chr14	A
+class	chm13v1.1	chr15	15	chr15	A
+class	chm13v1.1	chr16	16	chr16	A
+class	chm13v1.1	chr17	17	chr17	A
+class	chm13v1.1	chr18	18	chr18	A
+class	chm13v1.1	chr19	19	chr19	A
+class	chm13v1.1	chr20	20	chr20	A
+class	chm13v1.1	chr21	21	chr21	A
+class	chm13v1.1	chr22	22	chr22	A
+class	chm13v1.1	chrX	X	chrX	S
+class	chm13v1.1	chrY	Y	chrY	S
+class	chm13v1.1	chrM	M	chrM	-
+class	chm13v1.1	chrMT	M	chrM	M
+class	chm13v1.1	CP022321.1	CP022321.1	chrCP022321.1	-
+class	chm13v1.1	CP022322.1	CP022322.1	chrCP022322.1	-
+class	chm13v1.1	CP022323.1	CP022323.1	chrCP022323.1	-
+class	chm13v1.1	CP022324.1	CP022324.1	chrCP022324.1	-
+class	chm13v1.1	CP022325.1	CP022325.1	chrCP022325.1	-
+class	chm13v1.1	CP022326.1	CP022326.1	chrCP022326.1	-
+class	chm13v1.1	CP022327.1	CP022327.1	chrCP022327.1	-
+class	chm13v1.1	CP022328.1	CP022328.1	chrCP022328.1	-
+class	chm13v1.1	CP022329.1	CP022329.1	chrCP022329.1	-
+class	chm13v1.1	CP022330.1	CP022330.1	chrCP022330.1	-
+class	chm13v1.1	CP022331.1	CP022331.1	chrCP022331.1	-
+class	chm13v1.1	CP022332.1	CP022332.1	chrCP022332.1	-
+class	chm13v1.1	CP022333.1	CP022333.1	chrCP022333.1	-
+class	chm13v1.1	CP022334.1	CP022334.1	chrCP022334.1	-
+class	chm13v1.1	CP022335.1	CP022335.1	chrCP022335.1	-
+class	chm13v1.1	chrUn_KI270442v1	UN_KI270442V1	chrUN_KI270442V1	-
+class	chm13v1.1	decoy	DECOY	chrDECOY	-
+class	chm13v1.1	MT	M	chrM	-
+class	chm13v1.1	NC_012920.1	M	chrM	-
+class	chm13v1.1	chromosome1	1	chr1	A
+class	chm13v1.1	NC_000001.11	1	chr1	A
+class	chm13v1.1	NC_000024.10	Y	chrY	S
+class	chm13v1.1	Y	Y	chrY	S
+class	chm13v1.1	cp022321.1	CP022321.1	chrCP022321.1	-
+class	chm13v1.1	1	1	chr1	A
+class	chm13v1.1	chr01	01	chr01	-
+class	chm13v1.1	CHR1	1	chr1	A
+class	chm13v1.1	cHrOm1	1	chr1	A
+class	chm13v1.1	NC_000022.11	22	chr22	A
+class	chm13v1.1	x	X	chrX	S
+class	chm13v1.1	SEX	SEX	chrSEX	-
+class	chm13v1.1	NC_000023.11	X	chrX	S
+class	chm13v1.1	NC_000025.1	NC_000025.1	chrNC_000025.1	-
+class	chm13v1.1	NC_invalid	NC_INVALID	chrNC_INVALID	-
+class	chm13v1.1	M	M	chrM	-
+class	chm13v1.1	mT	M	chrM	-
+class	chm13v1.1	chromosomeMT	M	chrM	-
+class	chm13v1.1	chrCP022321.1	CP022321.1	chrCP022321.1	-
+class	chm13v1.1	NC_0	0	chr0	-
+class	chm13v1.1	NC_-1	-1	chr-1	-
+class	chm13v1.1	NC_nan	NC_NAN	chrNC_NAN	-
+class	chm13v1.1	NC_00_001.11	1	chr1	A
+class	chm13v1.1	NC__1	NC__1	chrNC__1	-
+class	chm13v1.1	NC_2__3	NC_2__3	chrNC_2__3	-
+class	chm13v1.1	cp022335.1	CP022335.1	chrCP022335.1	-
+class	chm13v1.1	GL000207.1	GL000207.1	chrGL000207.1	-
+class	chm13v1.1	unplaced_chr_segment	UNPLACED__SEGMENT	chrUNPLACED__SEGMENT	-
+class	kn99	chr1	1	chr1	-
+class	kn99	chr2	2	chr2	-
+class	kn99	chr3	3	chr3	-
+class	kn99	chr4	4	chr4	-
+class	kn99	chr5	5	chr5	-
+class	kn99	chr6	6	chr6	-
+class	kn99	chr7	7	chr7	-
+class	kn99	chr8	8	chr8	-
+class	kn99	chr9	9	chr9	-
+class	kn99	chr10	10	chr10	-
+class	kn99	chr11	11	chr11	-
+class	kn99	chr12	12	chr12	-
+class	kn99	chr13	13	chr13	-
+class	kn99	chr14	14	chr14	-
+class	kn99	chr15	15	chr15	-
+class	kn99	chr16	16	chr16	-
+class	kn99	chr17	17	chr17	-
+class	kn99	chr18	18	chr18	-
+class	kn99	chr19	19	chr19	-
+class	kn99	chr20	20	chr20	-
+class	kn99	chr21	21	chr21	-
+class	kn99	chr22	22	chr22	-
+class	kn99	chrX	X	chrX	-
+class	kn99	chrY	Y	chrY	-
+class	kn99	chrM	M	chrM	-
+class	kn99	chrMT	M	chrM	-
+class	kn99	CP022321.1	CP022321.1	chrCP022321.1	A
+class	kn99	CP022322.1	CP022322.1	chrCP022322.1	A
+class	kn99	CP022323.1	CP022323.1	chrCP022323.1	A
+class	kn99	CP022324.1	CP022324.1	chrCP022324.1	A
+class	kn99	CP022325.1	CP022325.1	chrCP022325.1	A
+class	kn99	CP022326.1	CP022326.1	chrCP022326.1	A
+class	kn99	CP022327.1	CP022327.1	chrCP022327.1	A
+class	kn99	CP022328.1	CP022328.1	chrCP022328.1	A
+class	kn99	CP022329.1	CP022329.1	chrCP022329.1	A
+class	kn99	CP022330.1	CP022330.1	chrCP022330.1	A
+class	kn99	CP022331.1	CP022331.1	chrCP022331.1	A
+class	kn99	CP022332.1	CP022332.1	chrCP022332.1	A
+class	kn99	CP022333.1	CP022333.1	chrCP022333.1	A
+class	kn99	CP022334.1	CP022334.1	chrCP022334.1	A
+class	kn99	CP022335.1	CP022335.1	chrCP022335.1	M
+class	kn99	chrUn_KI270442v1	UN_KI270442V1	chrUN_KI270442V1	-
+class	kn99	decoy	DECOY	chrDECOY	-
+class	kn99	MT	M	chrM	-
+class	kn99	NC_012920.1	M	chrM	-
+class	kn99	chromosome1	1	chr1	-
+class	kn99	NC_000001.11	1	chr1	-
+class	kn99	NC_000024.10	Y	chrY	-
+class	kn99	Y	Y	chrY	-
+class	kn99	cp022321.1	CP022321.1	chrCP022321.1	-
+class	kn99	1	1	chr1	-
+class	kn99	chr01	01	chr01	-
+class	kn99	CHR1	1	chr1	-
+class	kn99	cHrOm1	1	chr1	-
+class	kn99	NC_000022.11	22	chr22	-
+class	kn99	x	X	chrX	-
+class	kn99	SEX	SEX	chrSEX	-
+class	kn99	NC_000023.11	X	chrX	-
+class	kn99	NC_000025.1	NC_000025.1	chrNC_000025.1	-
+class	kn99	NC_invalid	NC_INVALID	chrNC_INVALID	-
+class	kn99	M	M	chrM	-
+class	kn99	mT	M	chrM	-
+class	kn99	chromosomeMT	M	chrM	-
+class	kn99	chrCP022321.1	CP022321.1	chrCP022321.1	-
+class	kn99	NC_0	0	chr0	-
+class	kn99	NC_-1	-1	chr-1	-
+class	kn99	NC_nan	NC_NAN	chrNC_NAN	-
+class	kn99	NC_00_001.11	1	chr1	-
+class	kn99	NC__1	NC__1	chrNC__1	-
+class	kn99	NC_2__3	NC_2__3	chrNC_2__3	-
+class	kn99	cp022335.1	CP022335.1	chrCP022335.1	-
+class	kn99	GL000207.1	GL000207.1	chrGL000207.1	-
+class	kn99	unplaced_chr_segment	UNPLACED__SEGMENT	chrUNPLACED__SEGMENT	-
+rd		chr1	-
+rd		1	-
+rd		chromosome1	-
+rd		CHROM1	-
+rd		CHR1	-
+rd		NC_000001.11	-
+rd		MT	-
+rd		chrM	-
+rd		chrMT	-
+rd		NC_012920.1	-
+rd		CP022321.1	-
+rd		cp022321.1	-
+rd		decoy	-
+rd		missing	-
+rd	chromosome1	chr1	chromosome1
+rd	chromosome1	1	chromosome1
+rd	chromosome1	chromosome1	chromosome1
+rd	chromosome1	CHROM1	chromosome1
+rd	chromosome1	CHR1	chromosome1
+rd	chromosome1	NC_000001.11	chromosome1
+rd	chromosome1	MT	-
+rd	chromosome1	chrM	-
+rd	chromosome1	chrMT	-
+rd	chromosome1	NC_012920.1	-
+rd	chromosome1	CP022321.1	-
+rd	chromosome1	cp022321.1	-
+rd	chromosome1	decoy	-
+rd	chromosome1	missing	-
+rd	chromosome1,CHROM1	chr1	chromosome1
+rd	chromosome1,CHROM1	1	chromosome1
+rd	chromosome1,CHROM1	chromosome1	chromosome1
+rd	chromosome1,CHROM1	CHROM1	CHROM1
+rd	chromosome1,CHROM1	CHR1	chromosome1
+rd	chromosome1,CHROM1	NC_000001.11	chromosome1
+rd	chromosome1,CHROM1	MT	-
+rd	chromosome1,CHROM1	chrM	-
+rd	chromosome1,CHROM1	chrMT	-
+rd	chromosome1,CHROM1	NC_012920.1	-
+rd	chromosome1,CHROM1	CP022321.1	-
+rd	chromosome1,CHROM1	cp022321.1	-
+rd	chromosome1,CHROM1	decoy	-
+rd	chromosome1,CHROM1	missing	-
+rd	chromosome1,CHROM1,1	chr1	1
+rd	chromosome1,CHROM1,1	1	1
+rd	chromosome1,CHROM1,1	chromosome1	chromosome1
+rd	chromosome1,CHROM1,1	CHROM1	CHROM1
+rd	chromosome1,CHROM1,1	CHR1	1
+rd	chromosome1,CHROM1,1	NC_000001.11	1
+rd	chromosome1,CHROM1,1	MT	-
+rd	chromosome1,CHROM1,1	chrM	-
+rd	chromosome1,CHROM1,1	chrMT	-
+rd	chromosome1,CHROM1,1	NC_012920.1	-
+rd	chromosome1,CHROM1,1	CP022321.1	-
+rd	chromosome1,CHROM1,1	cp022321.1	-
+rd	chromosome1,CHROM1,1	decoy	-
+rd	chromosome1,CHROM1,1	missing	-
+rd	chromosome1,CHROM1,1,chr1	chr1	chr1
+rd	chromosome1,CHROM1,1,chr1	1	1
+rd	chromosome1,CHROM1,1,chr1	chromosome1	chromosome1
+rd	chromosome1,CHROM1,1,chr1	CHROM1	CHROM1
+rd	chromosome1,CHROM1,1,chr1	CHR1	chr1
+rd	chromosome1,CHROM1,1,chr1	NC_000001.11	chr1
+rd	chromosome1,CHROM1,1,chr1	MT	-
+rd	chromosome1,CHROM1,1,chr1	chrM	-
+rd	chromosome1,CHROM1,1,chr1	chrMT	-
+rd	chromosome1,CHROM1,1,chr1	NC_012920.1	-
+rd	chromosome1,CHROM1,1,chr1	CP022321.1	-
+rd	chromosome1,CHROM1,1,chr1	cp022321.1	-
+rd	chromosome1,CHROM1,1,chr1	decoy	-
+rd	chromosome1,CHROM1,1,chr1	missing	-
+rd	chromosome1,CHROM1,1,chr1,chrMT	chr1	chr1
+rd	chromosome1,CHROM1,1,chr1,chrMT	1	1
+rd	chromosome1,CHROM1,1,chr1,chrMT	chromosome1	chromosome1
+rd	chromosome1,CHROM1,1,chr1,chrMT	CHROM1	CHROM1
+rd	chromosome1,CHROM1,1,chr1,chrMT	CHR1	chr1
+rd	chromosome1,CHROM1,1,chr1,chrMT	NC_000001.11	chr1
+rd	chromosome1,CHROM1,1,chr1,chrMT	MT	chrMT
+rd	chromosome1,CHROM1,1,chr1,chrMT	chrM	chrMT
+rd	chromosome1,CHROM1,1,chr1,chrMT	chrMT	chrMT
+rd	chromosome1,CHROM1,1,chr1,chrMT	NC_012920.1	chrMT
+rd	chromosome1,CHROM1,1,chr1,chrMT	CP022321.1	-
+rd	chromosome1,CHROM1,1,chr1,chrMT	cp022321.1	-
+rd	chromosome1,CHROM1,1,chr1,chrMT	decoy	-
+rd	chromosome1,CHROM1,1,chr1,chrMT	missing	-
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	chr1	chr1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	1	1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	chromosome1	chromosome1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	CHROM1	CHROM1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	CHR1	chr1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	NC_000001.11	chr1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	MT	chrMT
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	chrM	chrMT
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	chrMT	chrMT
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	NC_012920.1	chrMT
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	CP022321.1	CP022321.1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	cp022321.1	CP022321.1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	decoy	-
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1	missing	-
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	chr1	chr1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	1	1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	chromosome1	chromosome1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	CHROM1	CHROM1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	CHR1	chr1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	NC_000001.11	chr1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	MT	chrMT
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	chrM	chrMT
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	chrMT	chrMT
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	NC_012920.1	chrMT
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	CP022321.1	CP022321.1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	cp022321.1	CP022321.1
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	decoy	decoy
+rd	chromosome1,CHROM1,1,chr1,chrMT,CP022321.1,decoy	missing	-

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "cnvpytor/__main__.py", line 487, in <module>
+    main()
+  File "cnvpytor/__main__.py", line 283, in main
+    view.qc(snp_qc=False)
+  File "cnvpytor/viewer.py", line 3634, in qc
+    mean, stdev = io.rd_normal_level(self.bin_size, flag_rd | FLAG_GC_CORR)
+    ^^^^^^^^^^^
