@@ -31,11 +31,12 @@ where
 }
 
 pub(crate) fn mean(xs: &[f64]) -> f64 {
-    xs.chunks(8192).map(sum).sum::<f64>() / xs.len() as f64
+    // NumPy 2.5.5 reduces the entire contiguous slice with a pairwise tree.
+    sum(xs) / xs.len() as f64
 }
 
 pub(crate) fn mean32(xs: &[f32]) -> f32 {
-    xs.chunks(8192).map(sum).sum::<f32>() / xs.len() as f32
+    sum(xs) / xs.len() as f32
 }
 
 struct Segment {
@@ -287,6 +288,17 @@ pub(crate) fn levels(raw: &[f64], center: f64, sigma: f64, bin: i64, filter_nan:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn long_contiguous_levels_follow_numpy_pairwise_reduction() {
+        // P0 on the two long flanks of the 100 kb chr20 interval.
+        let left = mean(&vec![31.0 / 10000.0; 10000]);
+        assert_eq!(left.to_bits(), 0x3f69652bd3c36112);
+        assert_eq!(mean(&vec![left; 10000]).to_bits(), 0x3f69652bd3c36110);
+        let right = mean(&vec![19.0 / 52926.0; 52926]);
+        assert_eq!(right.to_bits(), 0x3f3786e20a3c26f7);
+        assert_eq!(mean32(&vec![19.0 / 52926.0; 52926]).to_bits(), 0x39bc370f);
+    }
 
     #[test]
     fn scipy_thresholds() {

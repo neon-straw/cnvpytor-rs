@@ -307,6 +307,32 @@ impl<'a> Pile<'a> {
         if bases.is_empty() {
             return Ok(());
         }
+        // Match HTSlib's overlap_push eligibility. Identical names alone do not
+        // make two observations mates, e.g. when the other end is far upstream.
+        let mut overlap = flags & (1 | 2 | 8) == 3;
+        if overlap {
+            let mate_id = record
+                .mate_reference_sequence_id()
+                .transpose()
+                .map_err(Error::Io)?;
+            let id = record
+                .reference_sequence_id()
+                .transpose()
+                .map_err(Error::Io)?;
+            overlap = mate_id.is_none() || id == mate_id;
+            if overlap && record.template_length().unsigned_abs() as usize >= 2 * bases.len() {
+                let span = ops
+                    .iter()
+                    .filter(|op| op.kind().consumes_reference())
+                    .map(|op| op.len())
+                    .sum::<usize>();
+                let mate = record
+                    .mate_alignment_start()
+                    .transpose()
+                    .map_err(Error::Io)?;
+                overlap = mate.is_none_or(|p| p.get() <= start + span);
+            }
+        }
         let mut qualities: Vec<u8> = record.quality_scores().iter().collect();
         qualities.resize(bases.len(), 255);
         if !self.reference.is_empty() && qualities[0] != 255 {
@@ -343,7 +369,11 @@ impl<'a> Pile<'a> {
                         let mq = record.mapping_quality().map(u8::from).unwrap_or(255);
                         obs.letter(site, (33 + mq.min(93)).to_ascii_uppercase());
                     }
-                    if self.reference.get(pos) == Some(&base) {
+                    if self
+                        .reference
+                        .get(pos)
+                        .is_some_and(|b| b.eq_ignore_ascii_case(&base))
+                    {
                         obs.nref += 1;
                     } else {
                         obs.letter(site, base);
@@ -357,12 +387,10 @@ impl<'a> Pile<'a> {
                             _ => None,
                         };
                         for &b in payload.unwrap_or_default() {
-                            obs.letter(site, b);
+                            obs.letter(site, b.to_ascii_uppercase());
                         }
                     }
-                    if flags & 3 == 3
-                        && let Some(name) = record.name()
-                    {
+                    if overlap && let Some(name) = record.name() {
                         let key = (idx, name.to_vec());
                         if let Some(first) = self.mates.remove(&key) {
                             first.merge(obs).apply(site);
