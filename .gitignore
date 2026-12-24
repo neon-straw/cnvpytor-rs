@@ -49,3 +49,4 @@
 !tests/fixtures/truncated.bam
 !tests/fixtures/truncated.bam.bai
 !examples/synthetic.pytor
+!crates/cnvpytor-core/tests/cram/*

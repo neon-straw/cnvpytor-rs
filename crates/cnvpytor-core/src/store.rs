@@ -12,6 +12,7 @@ use chrono::{Local, NaiveDateTime};
 use hdf5::File;
 use hdf5::types::{FixedAscii, TypeDescriptor, VarLenUnicode};
 
+use crate::alignment::Input;
 use crate::bam;
 use crate::bam::Header;
 use crate::genome;
@@ -134,8 +135,7 @@ pub fn import_with_observer(
     import_selected(bam, root, workers, &[], None, on_event, |_, _, _| {})
 }
 
-/// Recognize the full header before selecting contigs. With resources present,
-/// commit the reference selection and automatic statistics with the RD update.
+/// Import RD from an indexed BAM path.
 pub fn import_selected(
     bam: &Path,
     root: &Path,
@@ -143,14 +143,31 @@ pub fn import_selected(
     chroms: &[String],
     data: Option<&Path>,
     on_event: &mut dyn FnMut(ImportEvent<'_>),
+    log: impl FnMut(&str, &str, &str),
+) -> Result<()> {
+    import_alignment(Input::Bam(bam), root, workers, chroms, data, on_event, log)
+}
+
+/// Recognize the full header before selecting contigs. With resources present,
+/// commit the reference selection and automatic statistics with the RD update.
+pub fn import_alignment(
+    input: Input<'_>,
+    root: &Path,
+    workers: usize,
+    chroms: &[String],
+    data: Option<&Path>,
+    on_event: &mut dyn FnMut(ImportEvent<'_>),
     mut log: impl FnMut(&str, &str, &str),
 ) -> Result<()> {
+    let alignment_path = input.path();
     ensure_supported_root(root)?;
     let original = version(root)?;
     let root_existed = original.is_some();
-    let mut header = match bam::inspect_header(bam) {
+    let mut header = match input.inspect_header() {
         Ok(header) => header,
-        Err(err) => return handle_pre_write_bam_failure(bam, root, root_existed, workers, err),
+        Err(err) => {
+            return handle_pre_write_alignment_failure(input, root, root_existed, workers, err);
+        }
     };
 
     let detected = genome::detect_genome(&header);
@@ -203,7 +220,7 @@ pub fn import_selected(
     let mut contigs: Vec<(String, u64, Counts)> = Vec::new();
     let emit_begin = workers == 1;
     let emit_done = workers == 1;
-    let hist = match bam::read_selected(bam, workers, chroms, &mut |event| match event {
+    let hist = match bam::read_selected(input, workers, chroms, &mut |event| match event {
         bam::ReadEvent::ContigBegin { name, length } if emit_begin => {
             on_event(ImportEvent::ContigBegin { name, length });
             Ok(())
@@ -227,7 +244,9 @@ pub fn import_selected(
         }
     }) {
         Ok(hist) => hist,
-        Err(err) => return handle_pre_write_bam_failure(bam, root, root_existed, workers, err),
+        Err(err) => {
+            return handle_pre_write_alignment_failure(input, root, root_existed, workers, err);
+        }
     };
 
     let staging = reserve_staging_path(root)?;
@@ -237,7 +256,14 @@ pub fn import_selected(
         } else {
             write_creation_meta_reserved(staging_path)?;
         }
-        write_import(staging_path, bam, &output, &contigs, &hist, active_build)?;
+        write_import(
+            staging_path,
+            alignment_path,
+            &output,
+            &contigs,
+            &hist,
+            active_build,
+        )?;
         if let Some(data) = data {
             if workers != 1 {
                 for (name, _) in &header {
@@ -280,8 +306,20 @@ pub fn import_selected(
     }
 }
 
+fn handle_pre_write_alignment_failure(
+    input: Input<'_>,
+    root: &Path,
+    root_existed: bool,
+    workers: usize,
+    err: Error,
+) -> Result<()> {
+    if matches!(input, Input::Cram { .. }) {
+        return Err(err);
+    }
+    handle_pre_write_bam_failure(root, root_existed, workers, err)
+}
+
 fn handle_pre_write_bam_failure(
-    _bam: &Path,
     root: &Path,
     root_existed: bool,
     workers: usize,
@@ -1909,6 +1947,47 @@ mod tests {
         let before = read_bytes(&root);
         let bam = cases_dir().join("no_index.bam");
         assert_rejects_import_preserving(&bam, &root, &before);
+    }
+
+    #[test]
+    fn cram_read_failure_does_not_create_root() {
+        let qa = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/cram");
+        let scratch = unique_scratch("cram-no-root");
+        let root = scratch.join("reject.pytor");
+        let cram = scratch.join("missing.cram");
+        fs::copy(qa.join("external-3.0.cram"), &cram).unwrap();
+        let reference = qa.join("ref.fa");
+        assert!(!root.exists());
+        let input = Input::Cram {
+            path: &cram,
+            reference: Some(&reference),
+        };
+        assert!(
+            import_alignment(input, &root, 1, &[], None, &mut |_| (), |_, _, _| {}).is_err(),
+            "missing CRAM index must fail"
+        );
+        assert!(
+            !root.exists(),
+            "CRAM failure must not write or create the root file"
+        );
+    }
+
+    #[test]
+    fn import_alignment_bam_matches_import_selected() {
+        let scratch = unique_scratch("import-alignment-bam");
+        let root = scratch.join("a.pytor");
+        let bam = cases_dir().join("A.bam");
+        import_alignment(
+            Input::Bam(&bam),
+            &root,
+            1,
+            &[],
+            None,
+            &mut |_| (),
+            |_, _, _| {},
+        )
+        .expect("import_alignment BAM");
+        assert_stack_a(&root, &bam).expect("stack after import_alignment");
     }
 
     #[test]

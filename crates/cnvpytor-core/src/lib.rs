@@ -1,7 +1,9 @@
-//! RD counting, BAM import, raw window aggregation, and HDF5 exchange.
+//! RD counting, alignment import, raw window aggregation, and HDF5 exchange.
 
+pub mod alignment;
 pub mod bam;
 mod calling;
+mod cram;
 pub mod gc;
 pub mod genome;
 pub mod mask;

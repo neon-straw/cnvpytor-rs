@@ -15,6 +15,7 @@ use noodles_sam::{
     header::record::value::map::header::{sort_order::COORDINATE, tag::SORT_ORDER},
 };
 
+use crate::alignment::Input;
 use crate::rd::{Alignment, Counts, HIST_REF_LEN_MAX, HIST_TLEN_MAX, Histogram};
 use crate::{Error, Result};
 
@@ -89,7 +90,7 @@ pub fn read_contig(bam_path: &Path, contig: &str, _workers: usize) -> Result<Opt
         return Ok(None);
     }
     let mut combined = fresh_histogram();
-    let counts = process_contig(
+    let counts = process_contig_bam(
         bam_path,
         contig,
         header_contig_len(&header, contig)?,
@@ -128,10 +129,37 @@ pub fn read_with_observer(
     workers: usize,
     on_event: &mut dyn FnMut(ReadEvent<'_>) -> Result<()>,
 ) -> Result<Histogram> {
-    read_selected(bam_path, workers, &[], on_event)
+    read_selected(Input::Bam(bam_path), workers, &[], on_event)
 }
 
 pub(crate) fn read_selected(
+    input: Input<'_>,
+    workers: usize,
+    chroms: &[String],
+    on_event: &mut dyn FnMut(ReadEvent<'_>) -> Result<()>,
+) -> Result<Histogram> {
+    match input {
+        Input::Bam(path) => read_selected_bam(path, workers, chroms, on_event),
+        Input::Cram { path, reference } => {
+            read_selected_cram(path, reference, workers, chroms, on_event)
+        }
+    }
+}
+
+/// Indexed alignment session: BAM keeps a parsed header + BAI for fast queries.
+#[derive(Clone, Copy)]
+enum RdSession<'a> {
+    Bam {
+        path: &'a Path,
+        session: &'a Session,
+    },
+    Cram {
+        path: &'a Path,
+        reference: Option<&'a Path>,
+    },
+}
+
+fn read_selected_bam(
     bam_path: &Path,
     workers: usize,
     chroms: &[String],
@@ -140,17 +168,53 @@ pub(crate) fn read_selected(
     let session = open_session(bam_path)?;
     let mut sq = header_from_sam(&session.header)?;
     sq.retain(|(name, _)| chroms.is_empty() || chroms.contains(name));
+    read_selected_contigs(
+        &sq,
+        workers,
+        on_event,
+        RdSession::Bam {
+            path: bam_path,
+            session: &session,
+        },
+    )
+}
+
+fn read_selected_cram(
+    cram_path: &Path,
+    reference: Option<&Path>,
+    workers: usize,
+    chroms: &[String],
+    on_event: &mut dyn FnMut(ReadEvent<'_>) -> Result<()>,
+) -> Result<Histogram> {
+    let mut sq = crate::cram::inspect(cram_path, reference)?;
+    sq.retain(|(name, _)| chroms.is_empty() || chroms.contains(name));
+    read_selected_contigs(
+        &sq,
+        workers,
+        on_event,
+        RdSession::Cram {
+            path: cram_path,
+            reference,
+        },
+    )
+}
+
+fn read_selected_contigs(
+    sq: &Header,
+    workers: usize,
+    on_event: &mut dyn FnMut(ReadEvent<'_>) -> Result<()>,
+    rd: RdSession<'_>,
+) -> Result<Histogram> {
     let workers = workers.clamp(1, 8);
     let mut combined = fresh_histogram();
-    let session = &session;
 
     if workers == 1 {
-        for (name, length) in &sq {
+        for (name, length) in sq {
             on_event(ReadEvent::ContigBegin {
                 name,
                 length: *length,
             })?;
-            let counts = process_contig(bam_path, name, *length, session, &mut combined, |sam| {
+            let counts = process_contig_rd(rd, name, *length, &mut combined, |sam| {
                 emit_oob_record(&sam, on_event)
             })?;
             on_event(ReadEvent::ContigCounts { name, counts })?;
@@ -163,25 +227,17 @@ pub(crate) fn read_selected(
                     let (tx, rx) = mpsc::sync_channel(OOB_CHANNEL_CAPACITY);
                     let handle = scope.spawn(move || {
                         let mut local_hist = fresh_histogram();
-                        let counts = process_contig(
-                            bam_path,
-                            name,
-                            *length,
-                            session,
-                            &mut local_hist,
-                            |sam| {
+                        let counts =
+                            process_contig_rd(rd, name, *length, &mut local_hist, |sam| {
                                 tx.send(sam).map_err(|_| {
                                     Error::InvalidInput("warning receiver closed".into())
                                 })
-                            },
-                        )?;
+                            })?;
                         Ok::<_, Error>((counts, local_hist))
                     });
                     batch_workers.push((name, rx, handle));
                 }
 
-                // Drain before join, in header order. On observer failure the remaining
-                // receivers drop before the scope joins, releasing blocked producers.
                 for (name, rx, handle) in batch_workers {
                     for sam in rx {
                         emit_oob_record(&sam, on_event)?;
@@ -197,6 +253,23 @@ pub(crate) fn read_selected(
         }
     }
     Ok(combined)
+}
+
+fn process_contig_rd(
+    rd: RdSession<'_>,
+    contig: &str,
+    length: u64,
+    hist: &mut Histogram,
+    on_oob_record: impl FnMut(String) -> Result<()>,
+) -> Result<Counts> {
+    match rd {
+        RdSession::Bam { path, session } => {
+            process_contig_bam(path, contig, length, session, hist, on_oob_record)
+        }
+        RdSession::Cram { path, reference } => {
+            process_contig_cram(path, reference, contig, length, hist, on_oob_record)
+        }
+    }
 }
 
 fn fresh_histogram() -> Histogram {
@@ -225,7 +298,7 @@ fn header_contig_len(header: &Header, contig: &str) -> Result<u64> {
         .ok_or_else(|| Error::InvalidInput(format!("contig {contig} missing from header")))
 }
 
-fn header_from_sam(header: &sam::Header) -> Result<Header> {
+pub(crate) fn header_from_sam(header: &sam::Header) -> Result<Header> {
     let mut out = Header::new();
     for (name, entry) in header.reference_sequences().iter() {
         let name = std::str::from_utf8(name).map_err(|e| Error::Format(e.to_string()))?;
@@ -251,7 +324,7 @@ fn open_session(bam_path: &Path) -> Result<Session> {
     Ok(Session { header, index })
 }
 
-fn ensure_coordinate_sorted(header: &sam::Header) -> Result<()> {
+pub(crate) fn ensure_coordinate_sorted(header: &sam::Header) -> Result<()> {
     if let Some(sort_order) = header
         .header()
         .and_then(|h| h.other_fields().get(&SORT_ORDER))
@@ -291,7 +364,7 @@ fn map_index_error(err: io::Error) -> Error {
     }
 }
 
-fn process_contig(
+fn process_contig_bam(
     bam_path: &Path,
     contig: &str,
     length: u64,
@@ -314,28 +387,70 @@ fn process_contig(
 
     for result in query.records() {
         let record = result.map_err(Error::Io)?;
-        if record.flags().is_unmapped() {
-            continue;
-        }
-        let ref_id = record
-            .reference_sequence_id()
-            .transpose()
-            .map_err(|e| Error::Format(e.to_string()))?
-            .ok_or_else(|| Error::Format("mapped record missing reference id".into()))?;
-        let alignment = alignment_from_record(&record)?;
-        let pos = i32::try_from(alignment.start).map_err(|_| Error::Overflow)?;
-        let key = (u32::try_from(ref_id).map_err(|_| Error::Overflow)?, pos);
-        if let Some(prev) = last_key {
-            validate_coordinate_sort(&[prev, key])?;
-        }
-        last_key = Some(key);
-        if !counts.add(alignment, hist)? {
-            let sam = format_record(&session.header, &record)?;
-            on_oob_record(sam)?;
-        }
+        ingest_record(
+            &session.header,
+            &record,
+            &mut counts,
+            hist,
+            &mut last_key,
+            &mut on_oob_record,
+        )?;
     }
 
     Ok(counts)
+}
+
+fn process_contig_cram(
+    cram_path: &Path,
+    reference: Option<&Path>,
+    contig: &str,
+    length: u64,
+    hist: &mut Histogram,
+    mut on_oob_record: impl FnMut(String) -> Result<()>,
+) -> Result<Counts> {
+    let mut counts = Counts::new(length)?;
+    let mut last_key: Option<(u32, i32)> = None;
+    crate::cram::visit(cram_path, reference, contig, |header, record| {
+        ingest_record(
+            header,
+            record,
+            &mut counts,
+            hist,
+            &mut last_key,
+            &mut on_oob_record,
+        )
+    })?;
+    Ok(counts)
+}
+
+fn ingest_record(
+    header: &sam::Header,
+    record: &Record,
+    counts: &mut Counts,
+    hist: &mut Histogram,
+    last_key: &mut Option<(u32, i32)>,
+    on_oob_record: &mut impl FnMut(String) -> Result<()>,
+) -> Result<()> {
+    if record.flags().is_unmapped() {
+        return Ok(());
+    }
+    let ref_id = record
+        .reference_sequence_id()
+        .transpose()
+        .map_err(|e| Error::Format(e.to_string()))?
+        .ok_or_else(|| Error::Format("mapped record missing reference id".into()))?;
+    let alignment = alignment_from_record(record)?;
+    let pos = i32::try_from(alignment.start).map_err(|_| Error::Overflow)?;
+    let key = (u32::try_from(ref_id).map_err(|_| Error::Overflow)?, pos);
+    if let Some(prev) = *last_key {
+        validate_coordinate_sort(&[prev, key])?;
+    }
+    *last_key = Some(key);
+    if !counts.add(alignment, hist)? {
+        let sam = format_record(header, record)?;
+        on_oob_record(sam)?;
+    }
+    Ok(())
 }
 
 fn alignment_from_record(record: &Record) -> Result<Alignment> {
@@ -441,6 +556,15 @@ mod tests {
 
         let sum: f64 = hist.iter().sum();
         assert_eq!(sum, 10.0, "nonzero cell count via sum");
+    }
+
+    #[test]
+    fn read_selected_alignment_input_matches_bam_path() {
+        let bam = edge_bam();
+        let via_path = read(&bam, 1, |_, _| Ok(())).expect("path read");
+        let via_input =
+            read_selected(Input::Bam(&bam), 1, &[], &mut |_| Ok(())).expect("Input::Bam read");
+        assert_eq!(via_path, via_input);
     }
 
     #[test]

@@ -867,6 +867,7 @@ pub fn run(args: &[OsString]) -> ExitCode {
             super::RdInvocation {
                 root: cmd.root.clone(),
                 bam,
+                reference: cmd.snp.reference.clone(),
                 workers: cmd.workers.unwrap_or(super::DEFAULT_WORKERS),
             },
             Some(&data),
@@ -895,7 +896,10 @@ pub fn run(args: &[OsString]) -> ExitCode {
         chroms: &cmd.chroms,
         log: log_line,
     };
-    if let Err(e) = cmd.snp.import(&ctx) {
+    if let Err(e) = cmd
+        .snp
+        .import(&ctx, cmd.workers.unwrap_or(super::DEFAULT_WORKERS))
+    {
         return finish_input(chain, e);
     }
     // Phase the imported child before downstream analysis. When the child is

@@ -1,10 +1,10 @@
-//! Count observations at stored SNPs in indexed BAMs. P0 counts the printed
+//! Count observations at stored SNPs in indexed BAMs and CRAMs. P0 counts the printed
 //! mpileup alphabet, including the MAPQ byte and inserted/deleted letters.
 use super::{
     map_h5, sites,
     snp::{Context, Site},
 };
-use crate::{Error, Result};
+use crate::{Error, Result, alignment::Input, bam::Header};
 use noodles_sam::alignment::record::cigar::op::Kind;
 use std::{
     collections::HashMap,
@@ -15,7 +15,60 @@ use std::{
 
 mod baq;
 
+/// Lazy indexed FASTA for explicit `-T` BAQ (never CRAM-embedded ref). Each contig is
+/// queried at most once per alignment file, so whole-genome caching is unnecessary.
+struct ReferenceSequences<'a> {
+    path: Option<&'a Path>,
+    current: Option<noodles_fasta::Record>,
+    linear: Vec<u8>,
+    indexed: Option<noodles_fasta::io::IndexedReader<noodles_fasta::io::BufReader<File>>>,
+}
+
+impl<'a> ReferenceSequences<'a> {
+    fn new(path: Option<&'a Path>) -> Self {
+        Self {
+            path,
+            current: None,
+            linear: Vec::new(),
+            indexed: None,
+        }
+    }
+
+    fn sequence(&mut self, contig: &str) -> Result<&[u8]> {
+        self.current = None;
+        self.linear = Vec::new();
+        let Some(path) = self.path else {
+            return Ok(&[]);
+        };
+        if self.indexed.is_none()
+            && let Ok(reader) =
+                noodles_fasta::io::indexed_reader::Builder::default().build_from_path(path)
+        {
+            self.indexed = Some(reader);
+        }
+        if let Some(reader) = &mut self.indexed {
+            let region = noodles_core::Region::new(contig, ..);
+            let record = self
+                .current
+                .insert(reader.query(&region).map_err(Error::Io)?);
+            return Ok(record.sequence().as_ref());
+        }
+        self.linear = fasta_linear(path, contig)?;
+        Ok(&self.linear)
+    }
+}
+
 pub fn count(ctx: &Context<'_>, bams: &[PathBuf], reference: Option<&Path>) -> Result<()> {
+    count_with_pool(ctx, bams, reference, None)
+}
+
+/// Match the platform-specific pool diagnostics of the Python CLI.
+pub fn count_with_pool(
+    ctx: &Context<'_>,
+    bams: &[PathBuf],
+    reference: Option<&Path>,
+    pool: Option<usize>,
+) -> Result<()> {
     let file = hdf5::File::open_rw(ctx.root).map_err(map_h5)?;
     let log = |msg: &str| (ctx.log)("root", "INFO", msg);
     let mut data = Vec::new();
@@ -34,11 +87,12 @@ pub fn count(ctx: &Context<'_>, bams: &[PathBuf], reference: Option<&Path>) -> R
         data.push((chrom, entries));
     }
     for path in bams {
+        let input = Input::new(path, reference);
         log(&format!(
             "Calculating pileup from bam file '{}'.",
             path.display()
         ));
-        let contigs = crate::bam::inspect_header(path)?;
+        let contigs = input.inspect_header()?;
         (ctx.log)(
             "bam",
             "INFO",
@@ -51,36 +105,73 @@ pub fn count(ctx: &Context<'_>, bams: &[PathBuf], reference: Option<&Path>) -> R
                 &format!("Detected reference genome: {}", genome.id()),
             );
         }
-        let mut reader = noodles_bam::io::Reader::new(File::open(path).map_err(Error::Io)?);
-        let header = reader.read_header().map_err(Error::Io)?;
-        let mut index = None;
-        for (name, len) in contigs {
-            let Some(alias) = sites::resolve(&file, &name)? else {
-                continue;
-            };
-            let Some((_, entries)) = data.iter_mut().find(|(c, _)| *c == alias) else {
-                continue;
-            };
-            log(&format!("Pileup chromosome {name} with length {len}"));
-            if index.is_none() {
-                index=Some(noodles_bam::fs::read_associated_index(path).map_err(|_|{
-                    eprintln!("[E::idx_find_and_load] Could not retrieve index file for '{}'",path.display());
-                    Error::SnpInput(format!("pysam.utils.SamtoolsError: 'samtools returned with error 1: stdout=, stderr=[mpileup] fail to load index for {}\\n'",path.display()))
-                })?);
+        if let Some(n) = pool {
+            (ctx.log)(
+                "pool",
+                "INFO",
+                &format!("Parallel processing using {n} cores"),
+            );
+        }
+        let report_contig = |message: &str| {
+            if pool.is_none() || cfg!(target_os = "linux") {
+                log(message);
             }
-            let sequence = reference
-                .map(|p| fasta(p, &name))
-                .transpose()?
-                .unwrap_or_default();
-            let region = noodles_core::Region::new(name, ..);
-            let query = reader
-                .query(&header, index.as_ref().ok_or(Error::MissingIndex)?, &region)
-                .map_err(Error::Io)?;
-            let mut pile = Pile::new(entries, &sequence);
-            for result in query.records() {
-                pile.read(&result.map_err(Error::Io)?)?;
+        };
+        let mut ref_sequences = ReferenceSequences::new(reference);
+        match input {
+            Input::Bam(bam_path) => {
+                let mut reader = File::open(bam_path)
+                    .map(noodles_bam::io::Reader::new)
+                    .map_err(Error::Io)?;
+                let header = reader.read_header().map_err(Error::Io)?;
+                let mut index = None;
+                pileup_contigs(
+                    &file,
+                    &mut data,
+                    &contigs,
+                    &mut ref_sequences,
+                    &report_contig,
+                    |contig, pile| {
+                        if index.is_none() {
+                            index = Some(noodles_bam::fs::read_associated_index(bam_path).map_err(
+                                |_| {
+                                    eprintln!(
+                                        "[E::idx_find_and_load] Could not retrieve index file for '{}'",
+                                        bam_path.display()
+                                    );
+                                    Error::SnpInput(format!(
+                                        "pysam.utils.SamtoolsError: 'samtools returned with error 1: stdout=, stderr=[mpileup] fail to load index for {}\\n'",
+                                        bam_path.display()
+                                    ))
+                                },
+                            )?);
+                        }
+                        let region = noodles_core::Region::new(contig, ..);
+                        let query = reader
+                            .query(&header, index.as_ref().ok_or(Error::MissingIndex)?, &region)
+                            .map_err(Error::Io)?;
+                        for result in query.records() {
+                            pile.read(&result.map_err(Error::Io)?)?;
+                        }
+                        Ok(())
+                    },
+                )?;
             }
-            pile.flush();
+            Input::Cram {
+                path: cram_path,
+                reference: cram_reference,
+            } => pileup_contigs(
+                &file,
+                &mut data,
+                &contigs,
+                &mut ref_sequences,
+                &report_contig,
+                |contig, pile| {
+                    crate::cram::visit(cram_path, cram_reference, contig, |_header, record| {
+                        pile.read(record)
+                    })
+                },
+            )?,
         }
     }
     for (chrom, entries) in data {
@@ -101,7 +192,31 @@ pub fn count(ctx: &Context<'_>, bams: &[PathBuf], reference: Option<&Path>) -> R
     Ok(())
 }
 
-fn fasta(path: &Path, name: &str) -> Result<Vec<u8>> {
+fn pileup_contigs(
+    file: &hdf5::File,
+    data: &mut [(String, Vec<Site>)],
+    contigs: &Header,
+    ref_sequences: &mut ReferenceSequences<'_>,
+    log: &dyn Fn(&str),
+    mut visit: impl FnMut(&str, &mut Pile<'_>) -> Result<()>,
+) -> Result<()> {
+    for (name, len) in contigs {
+        let Some(alias) = sites::resolve(file, name)? else {
+            continue;
+        };
+        let Some((_, entries)) = data.iter_mut().find(|(c, _)| *c == alias) else {
+            continue;
+        };
+        log(&format!("Pileup chromosome {name} with length {len}"));
+        let sequence = ref_sequences.sequence(name)?;
+        let mut pile = Pile::new(entries, sequence);
+        visit(name, &mut pile)?;
+        pile.flush();
+    }
+    Ok(())
+}
+
+fn fasta_linear(path: &Path, name: &str) -> Result<Vec<u8>> {
     let mut seq = Vec::new();
     let mut inside = false;
     for line in BufReader::new(File::open(path).map_err(Error::Io)?).lines() {
@@ -271,6 +386,12 @@ impl<'a> Pile<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
+
+    fn qa_inputs_root() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/cram")
+    }
+
     #[test]
     fn overlapping_mates_contribute_once_after_adjustment() {
         let obs = |base, quality| Observation {
@@ -284,5 +405,48 @@ mod tests {
         obs(b'G', 30).merge(obs(b'A', 10)).apply(&mut s);
         obs(b'G', 15).merge(obs(b'A', 12)).apply(&mut s);
         assert_eq!((s.nref, s.nalt), (1, 1));
+    }
+
+    #[test]
+    fn indexed_fasta_skips_linear_scan_when_fai_present() {
+        let root = qa_inputs_root();
+        let ref_path = root.join("ref.fa");
+        let mut loader = ReferenceSequences::new(Some(&ref_path));
+        let one = loader.sequence("1").expect("chr1 in ref.fa").len();
+        let two = loader.sequence("2").expect("chr2 in ref.fa");
+        assert_eq!(one, 30_050);
+        assert_eq!(two.len(), 15_050);
+        assert!(loader.indexed.is_some());
+    }
+
+    #[test]
+    fn linear_fasta_fallback_reads_contig_without_index() {
+        let path = qa_inputs_root().join("ref.fa");
+        assert_eq!(fasta_linear(&path, "1").unwrap(), vec![b'A'; 30050]);
+    }
+
+    #[test]
+    fn input_classifies_cram_and_bam_by_extension() {
+        let bam = PathBuf::from("reads.bam");
+        let cram = PathBuf::from("reads.cram");
+        let reference = PathBuf::from("ref.fa");
+        assert!(matches!(Input::new(&bam, None), Input::Bam(_)));
+        assert!(matches!(
+            Input::new(&cram, Some(&reference)),
+            Input::Cram { .. }
+        ));
+    }
+
+    #[test]
+    fn pileup_bam_inspect_header_without_index_sidecar() {
+        let no_index = qa_inputs_root().join("no_index.bam");
+        let header = Input::new(&no_index, None)
+            .inspect_header()
+            .expect("header without bai");
+        assert!(!header.is_empty());
+        assert!(matches!(
+            crate::bam::inspect(&no_index),
+            Err(Error::MissingIndex)
+        ));
     }
 }

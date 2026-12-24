@@ -147,6 +147,12 @@ decode=-d
 if [[ $(uname -s) == Darwin ]]; then decode=-D; fi
 printf '%s' 'H4sIBAAAAAAA/wYAQkMCAFwAc3L0ZdRjYGBw8HDhDPOzMtQz4wz2t0rOzy9KycxLLEnlcggO5Az2syooyk9K5fQBqjAwMOBiBOpgA2KwKMMLZgYGACGtIhBIAAAAH4sIBAAAAAAA/wYAQkMCADwAM2CAgBQgZrPxFGIE0ixA/B8KQHIFRflJqQwOQJaQhwYQAABqMDMkNAAAAB+LCAQAAAAAAP8GAEJDAgAbAAMAAAAAAAAAAAA=' | base64 "$decode" > "$work/probe.bam"
 printf '%s' 'QkFJAQEAAAACAAAASRIAAAEAAAAAAF0AAAAAAAAAmgAAAAAASpIAAAIAAAAAAF0AAAAAAAAAmgAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAF0AAAAAAAAAAAAAAAAA' | base64 "$decode" > "$work/probe.bam.bai"
+fixture="$bundle/examples/cram"
+run_offline -root cram.pytor -rd "$fixture/external-3.0.cram" -T "$fixture/ref.fa" -j 1 \
+    -vcf "$fixture/sites.vcf" -noAD -pileup "$fixture/external-3.0.cram" -baf 100 -nomask -nogc
+run_offline -root cram.pytor -ls > "$work/cram-contents"
+grep -Fx 'Chromosomes with RD signal: 1, 2' "$work/cram-contents"
+grep -Fx 'Chromosomes with SNP signal: 1, 2' "$work/cram-contents"
 run_offline -root probe.pytor -rd probe.bam -j 1
 test -s "$work/probe.pytor"
 run_offline -root probe.pytor -ls > "$work/contents"

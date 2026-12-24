@@ -2,3 +2,5 @@
 *.bam binary
 *.bai binary
 *.pytor binary
+*.cram binary
+*.crai binary

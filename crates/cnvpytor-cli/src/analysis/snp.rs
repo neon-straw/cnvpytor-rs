@@ -32,7 +32,7 @@ pub(super) struct Options {
     dp: Option<String>,
     no_counts: bool,
     no_filter: bool,
-    reference: Option<PathBuf>,
+    pub(super) reference: Option<PathBuf>,
     pileup: Vec<PathBuf>,
     vcf_rd: Option<PathBuf>,
     snp_rd: bool,
@@ -271,7 +271,7 @@ impl Options {
         Ok(())
     }
 
-    pub(super) fn import(&self, ctx: &Context<'_>) -> CoreResult<()> {
+    pub(super) fn import(&self, ctx: &Context<'_>, workers: usize) -> CoreResult<()> {
         let options = VcfOptions {
             sample: self.sample.as_deref().unwrap_or_default(),
             ad: self.ad.as_deref().unwrap_or("AD"),
@@ -301,7 +301,8 @@ impl Options {
             snp_rd::from_vcf(ctx, path, &options)?;
         }
         if !self.pileup.is_empty() {
-            pileup::count(ctx, &self.pileup, self.reference.as_deref())?;
+            let pool = (workers > 1).then(super::super::pool_workers_reported);
+            pileup::count_with_pool(ctx, &self.pileup, self.reference.as_deref(), pool)?;
         }
         if self.snp_rd {
             snp_rd::from_snp(ctx, self.selection(), self.super_bin.unwrap_or(10000))?;

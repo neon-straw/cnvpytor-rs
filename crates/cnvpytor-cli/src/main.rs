@@ -55,6 +55,7 @@ fn meta_invocation(args: &[OsString]) -> Option<ExitCode> {
 struct RdInvocation {
     root: PathBuf,
     bam: PathBuf,
+    reference: Option<PathBuf>,
     workers: usize,
 }
 
@@ -272,6 +273,7 @@ fn parse_invocation(args: &[OsString]) -> Result<Invocation, Refusal> {
     let mut iter = args.iter();
     let mut root = None;
     let mut bam = None;
+    let mut reference = None;
     let mut rg = None;
     let mut workers = DEFAULT_WORKERS;
     let mut j_seen = false;
@@ -285,11 +287,14 @@ fn parse_invocation(args: &[OsString]) -> Result<Invocation, Refusal> {
                 }
                 root = Some(take_path(&mut iter, "-root")?);
             }
-            "-rd" => {
+            "-rd" | "--rd" => {
                 if bam.is_some() {
                     return Err(Refusal::DuplicateFlag("-rd"));
                 }
                 bam = Some(take_path(&mut iter, "-rd")?);
+            }
+            "-T" | "--reference_filename" => {
+                reference = Some(take_path(&mut iter, "-T")?);
             }
             "-rg" | "--reference_genome" => {
                 if rg.is_some() {
@@ -297,7 +302,7 @@ fn parse_invocation(args: &[OsString]) -> Result<Invocation, Refusal> {
                 }
                 rg = Some(take_string(&mut iter, "-rg")?);
             }
-            "-j" => {
+            "-j" | "--max_cores" => {
                 if j_seen {
                     return Err(Refusal::DuplicateFlag("-j"));
                 }
@@ -307,10 +312,10 @@ fn parse_invocation(args: &[OsString]) -> Result<Invocation, Refusal> {
                 let parsed = text
                     .parse::<usize>()
                     .map_err(|_| Refusal::UnsupportedWorkers(0))?;
-                if parsed != 1 {
+                if !matches!(parsed, 1 | 8) {
                     return Err(Refusal::UnsupportedWorkers(parsed));
                 }
-                workers = 1;
+                workers = parsed;
             }
             flag if flag.starts_with('-') => {
                 return Err(Refusal::UnknownFlag(flag.to_string()));
@@ -321,14 +326,29 @@ fn parse_invocation(args: &[OsString]) -> Result<Invocation, Refusal> {
 
     let root = root.ok_or(Refusal::MissingFlag("-root"))?;
     if let Some(build) = rg {
-        if bam.is_some() || j_seen {
+        if bam.is_some() || j_seen || reference.is_some() {
             return Err(Refusal::UnknownFlag("-rg".to_string()));
         }
         return Ok(Invocation::Rg(RgInvocation { root, build }));
     }
 
     let bam = bam.ok_or(Refusal::MissingFlag("-rd"))?;
-    Ok(Invocation::Rd(RdInvocation { root, bam, workers }))
+    // Keep the standalone BAM parser's historical restriction on explicit -j.
+    if j_seen
+        && workers == 8
+        && matches!(
+            cnvpytor_core::alignment::Input::new(&bam, reference.as_deref()),
+            cnvpytor_core::alignment::Input::Bam(_)
+        )
+    {
+        return Err(Refusal::UnsupportedWorkers(workers));
+    }
+    Ok(Invocation::Rd(RdInvocation {
+        root,
+        bam,
+        reference,
+        workers,
+    }))
 }
 
 fn bundled_resource_dir() -> Option<PathBuf> {
@@ -539,18 +559,9 @@ pub fn run(args: Vec<OsString>) -> ExitCode {
 }
 
 fn run_rd(inv: RdInvocation, data: Option<&Path>, chroms: &[String]) -> Result<bool, ExitCode> {
-    if inv
-        .bam
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("cram"))
-    {
-        stderr_message("CRAM input is not supported");
-        return Err(ExitCode::from(1));
-    }
-
+    let input = cnvpytor_core::alignment::Input::new(&inv.bam, inv.reference.as_deref());
     let updating = root_has_rd_chromosomes(&inv.root);
-    let mut header_inspect = cnvpytor_core::bam::inspect(&inv.bam);
+    let mut header_inspect = input.inspect();
 
     if let Ok(header) = &mut header_inspect {
         let detected = cnvpytor_core::genome::detect_genome(header);
@@ -578,8 +589,8 @@ fn run_rd(inv: RdInvocation, data: Option<&Path>, chroms: &[String]) -> Result<b
         }
     };
 
-    match store::import_selected(
-        &inv.bam,
+    match store::import_alignment(
+        input,
         &inv.root,
         inv.workers,
         chroms,
@@ -851,7 +862,7 @@ mod unsupported {
     }
 
     #[test]
-    fn cram_input_rejected() {
+    fn truncated_cram_input_rejected() {
         let scratch = unique_scratch("cram");
         let root = scratch.join("cram.pytor");
         let cram = scratch.join("fake.cram");
@@ -865,6 +876,22 @@ mod unsupported {
             ],
             &root,
         );
+    }
+
+    #[test]
+    fn cram_rd_accepts_external_reference_and_eight_workers() {
+        let args: Vec<_> = "-T genome.fa -root out.pytor -rd in.cram -j 8"
+            .split_whitespace()
+            .map(OsString::from)
+            .collect();
+        let Ok(super::Invocation::Rd(inv)) = super::parse_invocation(&args) else {
+            panic!("standalone CRAM invocation should parse");
+        };
+        assert_eq!(
+            inv.reference.as_deref(),
+            Some(std::path::Path::new("genome.fa"))
+        );
+        assert_eq!(inv.workers, 8);
     }
 
     #[test]
