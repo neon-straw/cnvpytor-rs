@@ -2,7 +2,7 @@
 
 ## Use an archive
 
-Choose the archive that matches your host. Keep the accompanying `.sha256` file in the same directory. Obtain the expected checksum through a trusted channel.
+Open the [RC.2 release](https://github.com/neon-straw/cnvpytor-rs/releases/tag/v0.1.0-rc.2). Choose the archive that matches your host. Keep the accompanying `.sha256` file in the same directory. Obtain the expected checksum through a trusted channel.
 
 | Host | Archive suffix | Runtime |
 | --- | --- | --- |
@@ -13,14 +13,14 @@ The example uses `unzip` to verify the workbook. On Ubuntu, run
 
 ```sh
 sudo apt-get install libhdf5-103-1t64 unzip
-archive=cnvpytor-rs-0.1.0-rc.1-linux-x86_64.tar.gz
+archive=cnvpytor-rs-0.1.0-rc.2-linux-x86_64.tar.gz
 sha256sum -c "$archive.sha256"
 ```
 
 On macOS, run
 
 ```sh
-archive=cnvpytor-rs-0.1.0-rc.1-macos-arm64.tar.gz
+archive=cnvpytor-rs-0.1.0-rc.2-macos-arm64.tar.gz
 shasum -a 256 -c "$archive.sha256"
 ```
 
@@ -40,6 +40,24 @@ To repeat the archive checks, run `bash scripts/smoke.sh "/absolute/path/to/arch
 
 ## Build from source
 
+Download the [source archive](https://github.com/neon-straw/cnvpytor-rs/releases/download/v0.1.0-rc.2/cnvpytor-rs-0.1.0-rc.2-source.tar.gz) and [its checksum](https://github.com/neon-straw/cnvpytor-rs/releases/download/v0.1.0-rc.2/cnvpytor-rs-0.1.0-rc.2-source.tar.gz.sha256) into the same directory. The source archive includes the Rust workspace, lockfile and test fixtures. The seven analysis resources are separate.
+
+```sh
+archive=cnvpytor-rs-0.1.0-rc.2-source.tar.gz
+if command -v sha256sum >/dev/null; then
+  sha256sum -c "$archive.sha256"
+else
+  shasum -a 256 -c "$archive.sha256"
+fi
+```
+
+After the checksum passes, extract into a new directory.
+
+```sh
+tar -xzf "$archive"
+cd "${archive%.tar.gz}"
+```
+
 Use Rust 1.100.0 with Cargo, rustfmt and Clippy. On Ubuntu 24.04 install `build-essential`, `pkg-config`, `libhdf5-dev` and `file`. On macOS use Xcode Command Line Tools and CMake. The initial build needs access to the locked dependencies or a populated Cargo cache.
 
 Run from the repository root with the default Cargo target directory.
@@ -49,11 +67,12 @@ cargo fmt --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo build --release --locked --bin cnvpytor
+./target/release/cnvpytor -version
 ```
 
-The tests use small fixtures from `tests/fixtures/`. CI runs only on manual dispatch.
+The tests use small fixtures from `tests/fixtures/` and `crates/cnvpytor-core/tests/cram/`. CI runs only on manual dispatch.
 
-Copy the seven resources from a verified archive into `target/release/data/`. Alternatively, fetch the pinned upstream files with the following commands.
+For analysis, copy the seven resources from a verified archive into `target/release/data/`. Alternatively, use curl and tar to fetch the pinned upstream files with the following commands.
 
 ```sh
 rev=909cfae1c8b4d3fae4e9f7442b9f19f485104ad6

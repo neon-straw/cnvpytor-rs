@@ -8,6 +8,26 @@ cli="$PWD/cnvpytor"
 "$cli" -rg_info
 ```
 
+## Read a CRAM file
+
+Keep `sample.cram.crai` or `sample.crai` next to a coordinate-sorted local CRAM 3.0 or 3.1 file. Use the same reference FASTA that was used to write the CRAM. An adjacent `.fai` speeds up access. The reference genome name in `-rg` cannot supply the bases needed by the decoder.
+
+```sh
+"$cli" -root sample.pytor -rd sample.cram -T reference.fa -j 1
+"$cli" -root sample.pytor -vcf sample.vcf.gz -noAD \
+  -pileup sample.cram -T reference.fa -j 1
+```
+
+For joint calls, use a matching VCF with genotypes. The commands above import depth and count alleles. Continue with the same bin size throughout.
+
+```sh
+"$cli" -root sample.pytor -his 1000 -partition 1000 -call 1000 > depth.tsv
+"$cli" -root sample.pytor -baf 1000
+"$cli" -root sample.pytor -call combined 1000 -j 1 > combined.tsv
+```
+
+Pass one file per `-rd` invocation. A single `-pileup` can combine BAM and CRAM inputs. Supply `-T` (or `--reference_filename`) for external references. Embedded and reference-free single-reference slices can decode without it. Multi-reference slices may require `-T` even in reference-free files. An explicit FASTA also enables base alignment quality adjustment for pileup. The decoder never fetches references from the network.
+
 ## Call CNVs from a BAM file
 
 Start with a coordinate-sorted `sample.bam` from a supported reference
@@ -33,7 +53,7 @@ rows.
 
 ## Query a region
 
-Use a contig name from your BAM header. Coordinates are one-based and
+Use a contig name from your alignment header. Coordinates are one-based and
 inclusive. The following command prints copy number estimates for both
 bin sizes and leaves the file unchanged.
 
@@ -43,7 +63,7 @@ printf 'chr1:1-10000\n' | "$cli" -root sample.pytor -genotype 100 1000
 
 ## Analyze SNPs and B-allele frequencies
 
-Use a VCF from the same sample and genome build as the BAM. The example
+Use a VCF from the same sample and genome build as the BAM or CRAM. The example
 uses a bgzip-compressed VCF with a Tabix index and the first sample's
 `GT` and `AD` fields. Start with the read-depth file created above.
 

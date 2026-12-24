@@ -4,12 +4,23 @@ The reference (called P0 in source comments) is [CNVpytor 1.3.2](https://github.
 
 ## Input and output
 
-- Use coordinate-sorted local BAM files with BAI indexes for read depth. CRAM and CSI indexes are unsupported for this import. Pileup accepts BAM.
+- Read depth and pileup accept local coordinate-sorted BAM with BAI or [CRAM 3.0/3.1 with CRAI](usage.md#read-a-cram-file). CSI is unsupported. A missing CRAI or a CRAM decode failure returns a nonzero status without publishing partial results. Python can exit successfully for some invalid inputs.
 - Use the same reference build for reads, variants and coordinates. Keep the resource directory beside the executable.
 - Preserve original samples before running update commands. Trio phasing changes the child and can update both parents.
 - Use text commands on stdin for reports. VCF export covers read-depth calls. Interactive plots are outside this CLI. JBrowse export rejects two-dimensional tables where a signal vector is required.
 - Subclone grouping uses unphased joint calls and has a 1,000-event limit.
 - Gene annotation is opt-in. `set annotate` sends coordinates to Ensembl. Use `unset annotate` to disable it. Validation used local responses.
+
+## RC.2 regression checks
+
+On macOS ARM64, the [NA12878 fragment](benchmarks.md) was processed as both BAM and CRAM. The comparison covered depth import, histograms, partitioning, read-depth calls, VCF import, pileup, BAF and combined calling. Rust matched the Python reference at each step with zero numerical tolerance.
+
+| Run | Candidate sites | Bins with nonzero BAF | Joint segments | Joint CNV calls |
+| --- | ---: | ---: | ---: | ---: |
+| GC correction | 123 | 52 | 1 | 0 |
+| Without GC correction | 105 | 51 | 1 | 0 |
+
+The two runs used different site filters. Candidate sites came from the same reads. The results establish agreement on this fragment. Both implementations returned zero joint calls, so positive calls were checked separately on synthetic data. Whole-genome performance and sensitivity on independent samples remain to be assessed.
 
 ## Interpreting comparisons
 
@@ -21,4 +32,4 @@ Reference checks use exact numeric comparison for tested cases, including unroun
 
 On Linux x86_64 the numerical reference used CPython 3.12 and NumPy 2.5.5 with automatic X86_V3 or X86_V4 selection. Other library builds, hardware and parameter ranges can produce different low-order digits. Validate new configurations on representative samples. The included tests and synthetic demo run independently of Python.
 
-The Rust CLI uses concise diagnostics for unsupported CRAM and BAM indexes. Some genotype and QC errors reproduce Python traceback text with relative paths for compatibility. This text does not indicate that the CLI invoked Python. See the [benchmark scope](benchmarks.md) for measurement limits.
+The Rust CLI uses concise diagnostics for invalid CRAM inputs and unsupported indexes. Some genotype and QC errors reproduce Python traceback text with relative paths for compatibility. This text does not indicate that the CLI invoked Python. See the [benchmark scope](benchmarks.md) for measurement limits.

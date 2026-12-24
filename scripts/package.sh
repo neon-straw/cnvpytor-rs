@@ -17,7 +17,7 @@ cd "$ROOT"
 
 workspace_version=$(awk -F'"' '/^version = "/ {print $2; exit}' "$ROOT/Cargo.toml")
 test -n "$workspace_version"
-VERSION="$workspace_version-rc.1"
+VERSION="$workspace_version-rc.2"
 export COPYFILE_DISABLE=1
 MANIFEST="$ROOT/scripts/resources.sha256"
 SOURCE_HASH="$ROOT/scripts/source-hash.sh"
@@ -165,6 +165,9 @@ cp "$ROOT/CHANGELOG.md" "$staging/$bundle/"
 mkdir "$staging/$bundle/docs" "$staging/$bundle/examples"
 cp "$ROOT"/docs/{installation.md,usage.md,compatibility.md,benchmarks.md,benchmarks.tsv} "$staging/$bundle/docs/"
 cp "$ROOT"/examples/{demo.sh,synthetic.pytor,expected.tsv} "$staging/$bundle/examples/"
+
+mkdir "$staging/$bundle/examples/cram"
+cp "$ROOT"/crates/cnvpytor-core/tests/cram/{external-3.0.cram,external-3.0.cram.crai,sites.vcf,ref.fa,ref.fa.fai} "$staging/$bundle/examples/cram/"
 
 source_digest="$(bash "$SOURCE_HASH" | tr -d '[:space:]')"
 if [[ ! "$source_digest" =~ ^[0-9a-f]{64}$ ]]; then
